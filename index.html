@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Measurement Converter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(99, 102, 241, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+  <main class="mx-auto flex min-h-screen max-w-6xl items-center px-4 py-6 sm:px-6 lg:px-8">
+    <section class="w-full overflow-hidden rounded-3xl border border-white/60 bg-white/80 shadow-2xl shadow-indigo-200/30 backdrop-blur">
+      <div class="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
+        <div class="p-6 sm:p-8 lg:p-10">
+          <div class="mb-6 flex items-start justify-between gap-3">
+            <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 ring-1 ring-indigo-100">
+              <i data-lucide="calculator" class="h-4 w-4"></i>
+              <span id="appBadgeText">Myanmar Traditional / မြန်မာရိုးရာ, Metric / မက်ထရစ်, UK / ယူကေ Conversion</span>
+            </div>
+
+            <div class="inline-flex rounded-full bg-white p-1 ring-1 ring-slate-200" id="languageToggle" aria-label="Language toggle"></div>
+          </div>
+
+          <div class="mb-8">
+              <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl" id="mainTitle">
+              Measurement Converter / အတိုင်းအတာ ပြောင်းလဲကိရိယာ
+              </h1>
+              <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base" id="mainSubtitle">
+              Switch between Weight / အလေးချိန်, Length / အလျား, and Volume / ပမာဏ. Choose a source unit / ရင်းမြစ်ယူနစ်, type any value, and the rest updates instantly.
+              </p>
+          </div>
+
+          <div class="mb-6 flex flex-wrap gap-2" id="categoryTabs"></div>
+
+          <div class="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
+            <label class="block">
+              <span class="mb-2 block text-sm font-semibold text-slate-700" id="valueLabel">Value / တန်ဖိုး</span>
+              <div class="relative">
+                <input
+                  id="valueInput"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="Enter a number / ဂဏန်းထည့်ပါ"
+                  class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 text-lg font-semibold text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+                />
+              </div>
+            </label>
+
+            <label class="block">
+              <span class="mb-2 block text-sm font-semibold text-slate-700" id="sourceLabel">Source Unit / ရင်းမြစ်ယူနစ်</span>
+              <select
+                id="sourceUnit"
+                class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 text-base font-medium text-slate-900 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+              ></select>
+            </label>
+          </div>
+
+          <div class="mt-4">
+            <label class="block">
+              <span class="mb-2 block text-sm font-semibold text-slate-700" id="targetLabel">Target Unit (optional) / ပစ်မှတ်ယူနစ် (မရွေးမဖြစ်)</span>
+              <select
+                id="targetUnit"
+                class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              ></select>
+            </label>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 p-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-slate-900" id="categoryTitle">Weight / အလေးချိန်</p>
+                <p class="text-sm text-slate-600" id="helperText">Results update in real time as you type. / ရိုက်ထည့်လိုက်သည်နှင့် ချက်ချင်း ပြောင်းလဲပေးပါမည်။</p>
+              </div>
+              <div class="rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500 ring-1 ring-slate-200">
+                <span id="frontendOnlyText">Frontend Only / Frontend တစ်ခုတည်း</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="border-t border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50/70 p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-10">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900" id="resultsTitle">Converted Values / ပြောင်းလဲထားသော တန်ဖိုးများ</h2>
+            <span id="unitCount" class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200"></span>
+          </div>
+          <div id="resultsGrid" class="grid gap-3"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Base units: kg for weight, meters for length, liters for volume.
+    const categories = {
+      weight: {
+        label: { en: "Weight", mm: "အလေးချိန်" },
+        accent: "indigo",
+        base: "kg",
+        unitGroups: [
+          {
+            title: { en: "Myanmar Gold", mm: "မြန်မာရွှေ" },
+            units: [
+              { key: "yway_lay", label: { en: "Yway Lay", mm: "ရွေးလေး" }, factor: 0.000136078 },
+              { key: "yway_gyi", label: { en: "Yway Gyi", mm: "ရွေးကြီး" }, factor: 0.000272155 },
+              { key: "petha", label: { en: "Petha", mm: "ပဲသား" }, factor: 0.00102058 },
+              { key: "mutha", label: { en: "Mutha", mm: "မူးသား" }, factor: 0.00204117 },
+              { key: "mattha", label: { en: "Mattha", mm: "မတ်သား" }, factor: 0.00408233 },
+              { key: "nga_mutha", label: { en: "Nga Mutha", mm: "ငါးမူးသား" }, factor: 0.00816466 },
+              { key: "kyat_thar", label: { en: "Kyat Thar", mm: "ကျပ်သား" }, factor: 0.0163293 },
+              { key: "awet_tha", label: { en: "Awet Tha", mm: "အဝက်သား" }, factor: 0.204117 },
+              { key: "aseit_tha", label: { en: "Aseit Tha", mm: "အစိတ်သား" }, factor: 0.408233 },
+              { key: "ngase_tha", label: { en: "Ngase Tha", mm: "ငါးဆယ်သား" }, factor: 0.816466 },
+            ],
+          },
+          {
+            title: { en: "Metric / UK", mm: "မက်ထရစ် / ယူကေ" },
+            units: [
+              { key: "mg", label: { en: "Milligram", mm: "မီလီဂရမ်" }, factor: 0.000001 },
+              { key: "g", label: { en: "Gram", mm: "ဂရမ်" }, factor: 0.001 },
+              { key: "kg", label: { en: "Kilogram", mm: "ကီလိုဂရမ်" }, factor: 1 },
+              { key: "tonne", label: { en: "Tonne", mm: "တန်" }, factor: 1000 },
+              { key: "oz", label: { en: "Ounce", mm: "အောင်စ" }, factor: 0.028349523125 },
+              { key: "lb", label: { en: "Pound", mm: "ပေါင်" }, factor: 0.453592 },
+            ],
+          },
+          {
+            title: { en: "Myanmar Traditional", mm: "မြန်မာရိုးရာ" },
+            units: [
+              { key: "viss", label: { en: "Viss", mm: "ပိဿာ" }, factor: 1.63293 },
+            ],
+          },
+        ],
+      },
+      length: {
+        label: { en: "Length", mm: "အလျား" },
+        accent: "emerald",
+        base: "m",
+        units: [
+          { key: "m", label: { en: "Meter", mm: "မီတာ" }, factor: 1 },
+          { key: "cm", label: { en: "Centimeter", mm: "စင်တီမီတာ" }, factor: 0.01 },
+          { key: "mm", label: { en: "Millimeter", mm: "မီလီမီတာ" }, factor: 0.001 },
+          { key: "km", label: { en: "Kilometer", mm: "ကီလိုမီတာ" }, factor: 1000 },
+          { key: "inch", label: { en: "Inch", mm: "လက်မ" }, factor: 0.0254 },
+          { key: "ft", label: { en: "Foot", mm: "ပေ" }, factor: 0.3048 },
+          { key: "yd", label: { en: "Yard", mm: "ယာဒ်" }, factor: 0.9144 },
+          { key: "mile", label: { en: "Mile", mm: "မိုင်" }, factor: 1609.344 },
+          { key: "taung", label: { en: "Taung", mm: "တောင်" }, factor: 0.4572 },
+          { key: "htwa", label: { en: "Htwa", mm: "ထွာ" }, factor: 0.2286 },
+          { key: "lan", label: { en: "Lan", mm: "လံ" }, factor: 1.8288 },
+          { key: "taing", label: { en: "Taing", mm: "တိုင်" }, factor: 3218.69 },
+        ],
+      },
+      volume: {
+        label: { en: "Volume", mm: "ပမာဏ" },
+        accent: "indigo",
+        base: "L",
+        units: [
+          { key: "L", label: { en: "Liter", mm: "လီတာ" }, factor: 1 },
+          { key: "mL", label: { en: "Milliliter", mm: "မီလီလီတာ" }, factor: 0.001 },
+          { key: "tinn", label: { en: "Tinn", mm: "တင်း" }, factor: 40.9148 },
+          { key: "pyi", label: { en: "Pyi", mm: "ပြည်" }, factor: 2.557 },
+          { key: "imp_fl_oz", label: { en: "Imperial Fluid Ounce", mm: "အင်ပါယာ အရည်အောင်စ" }, factor: 0.0284130625 },
+          { key: "imp_pint", label: { en: "Imperial Pint", mm: "အင်ပါယာ ပင့်" }, factor: 0.56826125 },
+          { key: "imp_quart", label: { en: "Imperial Quart", mm: "အင်ပါယာ ကွာ့တ်" }, factor: 1.1365225 },
+          { key: "imp_gallon", label: { en: "Imperial Gallon", mm: "အင်ပါယာ ဂါလန်" }, factor: 4.54609 },
+        ],
+      },
+    };
+
+    const strings = {
+      en: {
+        badge: "Myanmar Traditional, Metric, and UK Conversion",
+        title: "Measurement Converter",
+        subtitle: "Switch between Weight, Length, and Volume. Choose a source unit, type any value, and the rest updates instantly.",
+        valueLabel: "Value",
+        valuePlaceholder: "Enter a number",
+        sourceLabel: "Source Unit",
+        targetLabel: "Target Unit (optional)",
+        helperText: "Results update in real time as you type.",
+        frontendOnly: "Frontend Only",
+        resultsTitle: "Converted Values",
+        allUnits: "All units",
+        copy: "Copy",
+        copied: "Copied",
+        copyFailed: "Copy failed",
+        sourceUnit: "Source unit",
+        convertedResult: "Converted result",
+        unitCountOne: "1 unit",
+        unitCountMany: (count) => `${count} units`,
+      },
+      mm: {
+        badge: "မြန်မာရိုးရာ, မက်ထရစ် နှင့် ယူကေ ပြောင်းလဲမှု",
+        title: "တိုင်းတာမှုပြောင်းလဲကိရိယာ",
+        subtitle: "အလေးချိန်၊ အလျား၊ ပမာဏ တို့အကြား ပြောင်းပါ။ ရင်းမြစ်ယူနစ်ကို ရွေးပြီး တန်ဖိုးထည့်လိုက်သည်နှင့် ချက်ချင်း ပြောင်းလဲပေးပါမည်။",
+        valueLabel: "တန်ဖိုး",
+        valuePlaceholder: "ဂဏန်းထည့်ပါ",
+        sourceLabel: "ရင်းမြစ်ယူနစ်",
+        targetLabel: "ပစ်မှတ်ယူနစ် (မရွေးမဖြစ်)",
+        helperText: "ရိုက်ထည့်လိုက်သည်နှင့် ချက်ချင်း ပြောင်းလဲပေးပါမည်။",
+        frontendOnly: "Frontend တစ်ခုတည်း",
+        resultsTitle: "ပြောင်းလဲထားသော တန်ဖိုးများ",
+        allUnits: "အားလုံး",
+        copy: "ကူးရန်",
+        copied: "ကူးပြီး",
+        copyFailed: "မကူးနိုင်ပါ",
+        sourceUnit: "ရင်းမြစ်ယူနစ်",
+        convertedResult: "ပြောင်းလဲထားသောရလဒ်",
+        unitCountOne: "၁ ခု",
+        unitCountMany: (count) => `${count} ခု`,
+      },
+    };
+
+    const state = {
+      categoryKey: "weight",
+      value: "",
+      sourceUnitKey: "kg",
+      targetUnitKey: "",
+      language: "en",
+    };
+
+    const elements = {
+      tabs: document.getElementById("categoryTabs"),
+      valueInput: document.getElementById("valueInput"),
+      sourceUnit: document.getElementById("sourceUnit"),
+      targetUnit: document.getElementById("targetUnit"),
+      languageToggle: document.getElementById("languageToggle"),
+      appBadgeText: document.getElementById("appBadgeText"),
+      mainTitle: document.getElementById("mainTitle"),
+      mainSubtitle: document.getElementById("mainSubtitle"),
+      valueLabel: document.getElementById("valueLabel"),
+      sourceLabel: document.getElementById("sourceLabel"),
+      targetLabel: document.getElementById("targetLabel"),
+      helperText: document.getElementById("helperText"),
+      frontendOnlyText: document.getElementById("frontendOnlyText"),
+      resultsTitle: document.getElementById("resultsTitle"),
+      resultsGrid: document.getElementById("resultsGrid"),
+      categoryTitle: document.getElementById("categoryTitle"),
+      unitCount: document.getElementById("unitCount"),
+    };
+
+    function getCategory() {
+      return categories[state.categoryKey];
+    }
+
+    function getCategoryUnits(category = getCategory()) {
+      return category.unitGroups ? category.unitGroups.flatMap((group) => group.units) : category.units;
+    }
+
+    function getStrings() {
+      return strings[state.language];
+    }
+
+    function localizedText(value) {
+      if (!value) return "";
+      if (typeof value === "string") return value;
+      const strings = [value.en, value.mm].filter(Boolean);
+      if (state.language === "en") return value.en || value.mm || "";
+      if (state.language === "mm") return value.mm || value.en || "";
+      return strings.join(" / ");
+    }
+
+    function renderTabs() {
+      elements.tabs.innerHTML = "";
+
+      Object.entries(categories).forEach(([key, category]) => {
+        const active = key === state.categoryKey;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = [
+          "rounded-full px-4 py-2 text-sm font-semibold transition",
+          active
+            ? "bg-slate-900 text-white shadow-lg shadow-slate-900/20"
+            : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50",
+        ].join(" ");
+        button.textContent = localizedText(category.label);
+        button.addEventListener("click", () => {
+          state.categoryKey = key;
+          const currentUnits = getCategoryUnits(category).map((unit) => unit.key);
+          if (!currentUnits.includes(state.sourceUnitKey)) {
+            state.sourceUnitKey = getCategoryUnits(category)[0].key;
+          }
+          renderAll();
+        });
+        elements.tabs.appendChild(button);
+      });
+    }
+
+    function renderSourceOptions() {
+      const category = getCategory();
+      elements.sourceUnit.innerHTML = "";
+
+      const units = getCategoryUnits(category);
+
+      units.forEach((unit) => {
+        const option = document.createElement("option");
+        option.value = unit.key;
+        option.textContent = localizedText(unit.label);
+        elements.sourceUnit.appendChild(option);
+      });
+
+      elements.sourceUnit.value = state.sourceUnitKey;
+    }
+
+    function renderTargetOptions() {
+      const category = getCategory();
+      elements.targetUnit.innerHTML = "";
+
+      const allOption = document.createElement("option");
+      allOption.value = "";
+      allOption.textContent = getStrings().allUnits;
+      elements.targetUnit.appendChild(allOption);
+
+      const units = getCategoryUnits(category);
+
+      units.forEach((unit) => {
+        const option = document.createElement("option");
+        option.value = unit.key;
+        option.textContent = localizedText(unit.label);
+        elements.targetUnit.appendChild(option);
+      });
+
+      const availableKeys = units.map((unit) => unit.key);
+      if (state.targetUnitKey && !availableKeys.includes(state.targetUnitKey)) {
+        state.targetUnitKey = "";
+      }
+
+      elements.targetUnit.value = state.targetUnitKey;
+      elements.categoryTitle.textContent = localizedText(category.label);
+    }
+
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) return "—";
+      const abs = Math.abs(value);
+      if (abs !== 0 && (abs < 0.0001 || abs >= 1000000)) {
+        return value.toExponential(6).replace(/\.?0+e/, "e");
+      }
+      return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 8,
+      }).format(value);
+    }
+
+    function getAccentClasses() {
+      return state.categoryKey === "weight"
+        ? {
+            panel: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+            button: "bg-indigo-600 hover:bg-indigo-700",
+          }
+        : {
+            panel: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+            button: "bg-emerald-600 hover:bg-emerald-700",
+          };
+    }
+
+    function makeResultCard(unit, value, isSource) {
+      const accent = getAccentClasses();
+      const card = document.createElement("div");
+      card.className = "rounded-2xl border border-slate-200 bg-white/95 px-4 py-4 shadow-sm transition hover:border-slate-300";
+
+      const topRow = document.createElement("div");
+      topRow.className = "flex items-start justify-between gap-4";
+
+      const textWrap = document.createElement("div");
+      const label = document.createElement("p");
+      label.className = "text-sm font-semibold leading-5 text-slate-900";
+      label.textContent = localizedText(unit.label);
+
+      const valueText = document.createElement("p");
+      valueText.className = "mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl";
+      valueText.textContent = formatNumber(value);
+
+      const meta = document.createElement("p");
+      meta.className = "mt-1 text-xs text-slate-500";
+      meta.textContent = unit.key;
+
+      textWrap.append(label, valueText, meta);
+
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = `inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-white transition ${accent.button}`;
+      copyButton.innerHTML = `<i data-lucide="copy" class="h-3.5 w-3.5"></i><span>${getStrings().copy}</span>`;
+      copyButton.addEventListener("click", async () => {
+        const payload = `${localizedText(unit.label)}: ${formatNumber(value)}`;
+        try {
+          await navigator.clipboard.writeText(payload);
+          const original = copyButton.innerHTML;
+          copyButton.innerHTML = `<i data-lucide="check" class="h-3.5 w-3.5"></i><span>${getStrings().copied}</span>`;
+          lucide.createIcons();
+          setTimeout(() => {
+            copyButton.innerHTML = original;
+            lucide.createIcons();
+          }, 1200);
+        } catch {
+          copyButton.textContent = getStrings().copyFailed;
+        }
+      });
+
+      if (isSource) {
+        card.classList.add("ring-2", "ring-offset-1");
+        card.classList.add(...accent.panel.split(" ").filter((cls) => cls.startsWith("ring-")));
+      }
+
+      topRow.append(textWrap, copyButton);
+      card.append(topRow);
+      return card;
+    }
+
+    function makeSectionHeader(title) {
+      const header = document.createElement("div");
+      header.className = "mt-2 mb-1 px-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500";
+      header.textContent = localizedText(title);
+      return header;
+    }
+
+    function updateResults() {
+      const category = getCategory();
+      const inputValue = parseFloat(elements.valueInput.value);
+      const hasValidValue = Number.isFinite(inputValue);
+      const allUnits = getCategoryUnits(category);
+      const sourceUnit = allUnits.find((unit) => unit.key === state.sourceUnitKey) || allUnits[0];
+      const sourceToBase = sourceUnit.factor;
+      const baseValue = hasValidValue ? inputValue * sourceToBase : NaN;
+      const unitsToShow = state.targetUnitKey
+        ? allUnits.filter((unit) => unit.key === state.targetUnitKey)
+        : allUnits;
+
+      elements.resultsGrid.innerHTML = "";
+
+      if (category.unitGroups) {
+        category.unitGroups.forEach((group) => {
+          const groupUnits = group.units.filter((unit) =>
+            unitsToShow.some((visibleUnit) => visibleUnit.key === unit.key)
+          );
+
+          if (!groupUnits.length) return;
+
+          if (!state.targetUnitKey) {
+            elements.resultsGrid.appendChild(makeSectionHeader(group.title));
+          }
+
+          groupUnits.forEach((unit) => {
+            const converted = hasValidValue ? baseValue / unit.factor : NaN;
+            elements.resultsGrid.appendChild(makeResultCard(unit, converted, unit.key === sourceUnit.key));
+          });
+        });
+      } else {
+        unitsToShow.forEach((unit) => {
+          const converted = hasValidValue ? baseValue / unit.factor : NaN;
+          elements.resultsGrid.appendChild(makeResultCard(unit, converted, unit.key === sourceUnit.key));
+        });
+      }
+
+      elements.unitCount.textContent = state.targetUnitKey
+        ? getStrings().unitCountOne
+        : getStrings().unitCountMany(unitsToShow.length);
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderLanguageToggle();
+      renderStaticText();
+      renderTabs();
+      renderSourceOptions();
+      renderTargetOptions();
+      updateResults();
+    }
+
+    function renderStaticText() {
+      const s = getStrings();
+      document.documentElement.lang = state.language === "mm" ? "my" : "en";
+      elements.appBadgeText.textContent = s.badge;
+      elements.mainTitle.textContent = s.title;
+      elements.mainSubtitle.textContent = s.subtitle;
+      elements.valueLabel.textContent = s.valueLabel;
+      elements.valueInput.placeholder = s.valuePlaceholder;
+      elements.sourceLabel.textContent = s.sourceLabel;
+      elements.targetLabel.textContent = s.targetLabel;
+      elements.helperText.textContent = s.helperText;
+      elements.frontendOnlyText.textContent = s.frontendOnly;
+      elements.resultsTitle.textContent = s.resultsTitle;
+    }
+
+    function renderLanguageToggle() {
+      const options = [
+        { key: "en", label: "EN" },
+        { key: "mm", label: "MM" },
+      ];
+
+      elements.languageToggle.innerHTML = "";
+      options.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = option.label;
+        button.className = [
+          "rounded-full px-3 py-1.5 text-xs font-semibold transition",
+          state.language === option.key
+            ? "bg-slate-900 text-white shadow-sm"
+            : "text-slate-500 hover:bg-slate-100",
+        ].join(" ");
+        button.addEventListener("click", () => {
+          state.language = option.key;
+          renderAll();
+        });
+        elements.languageToggle.appendChild(button);
+      });
+    }
+
+    elements.valueInput.addEventListener("input", (event) => {
+      state.value = event.target.value;
+      updateResults();
+    });
+
+    elements.sourceUnit.addEventListener("change", (event) => {
+      state.sourceUnitKey = event.target.value;
+      updateResults();
+    });
+
+    elements.targetUnit.addEventListener("change", (event) => {
+      state.targetUnitKey = event.target.value;
+      updateResults();
+    });
+
+    // Initial UI state.
+    renderAll();
+  </script>
+</body>
+</html>
